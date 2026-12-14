@@ -63,9 +63,9 @@
   }
 
   // "You are here" marker at November 2026
-  el("line", { x1: 1447, y1: 150, x2: 1447, y2: 690 }, gPin);
-  const here = el("text", { x: 1454, y: 712 }, gPin);
-  here.textContent = "you are here (Nov 2026)";
+  el("line", { x1: 1527, y1: 150, x2: 1527, y2: 690 }, gPin);
+  const here = el("text", { x: 1520, y: 770, "text-anchor": "end" }, gPin);
+  here.textContent = "you are here (Dec 2026)";
 
   // Rough dates along the bottom so the map reads left to right in time
   [[60, "2019"], [660, "Aug 2025"], [880, "Jan 2026"], [1200, "Aug 2026"], [1600, "2027"]].forEach(([x, t]) => {
@@ -90,7 +90,7 @@
     // Name: slanted above or below the line, like on a real metro map
     const bottom = s.y2 || s.y;
     const t = el("text", {}, g);
-    t.textContent = s.title;
+    t.textContent = s.mapLabel || s.title;   // a short map label if the title is long
     if (s.label === "up") t.setAttribute("transform", `translate(${s.x + 6} ${s.y - 22}) rotate(-38)`);
     else if (s.label === "down") t.setAttribute("transform", `translate(${s.x + 6} ${bottom + 26}) rotate(38)`);
     else { t.setAttribute("x", s.x); t.setAttribute("y", bottom + 44); t.setAttribute("text-anchor", "middle"); t.style.fontSize = "22px"; t.style.fontWeight = 900; }
@@ -483,7 +483,7 @@
   /* ------------------------------------------------------------------
      10. "More projects" cards with a filter
      ------------------------------------------------------------------ */
-  const FEATURED = ["nourishcart", "trialguide", "driveros", "fraud", "spotify"];
+  const FEATURED = ["marico", "driveros", "nourishcart", "trialguide", "fraud", "spotify"];
   const more = projects.filter(s => !FEATURED.includes(s.id)).sort((a, b) => b.sort.localeCompare(a.sort));
   $("#cards").innerHTML = more.map(s => {
     const col = LINES[s.lines[0]].colour;
@@ -510,19 +510,19 @@
   /* ------------------------------------------------------------------
      11. Skills matrix: skills down the side, projects across the top
      ------------------------------------------------------------------ */
-  const COLS = ["anjani", "orange", "nourishcart", "trialguide", "driveros", "fraud", "lm", "rag", "stayfit", "civicvoice", "campusconnect", "infokiosk", "adstudy", "spotify", "continuum", "carprice"];
+  const COLS = ["anjani", "orange", "marico", "driveros", "nourishcart", "trialguide", "fraud", "alertflow", "lm", "rag", "stayfit", "civicvoice", "campusconnect", "infokiosk", "adstudy", "clearquote", "spotify", "lidar"];
   const SKILLS = [
-    ["User research", "interviews, surveys, personas", ["anjani", "nourishcart", "driveros", "campusconnect", "infokiosk", "adstudy"]],
-    ["Requirements and specs", "PRDs, acceptance criteria", ["anjani", "stayfit", "civicvoice", "nourishcart", "driveros"]],
-    ["Prioritisation", "RICE, scoping v1", ["infokiosk", "nourishcart", "driveros"]],
+    ["User research", "interviews, surveys, personas", ["anjani", "driveros", "nourishcart", "campusconnect", "infokiosk", "adstudy"]],
+    ["Requirements and specs", "PRDs, acceptance criteria", ["anjani", "marico", "driveros", "nourishcart", "stayfit", "civicvoice"]],
+    ["Prioritisation", "RICE, scoping v1", ["driveros", "nourishcart", "infokiosk"]],
     ["Stakeholder management", "clinicians, ops teams, 6 groups", ["anjani", "orange", "stayfit"]],
-    ["Experiments and statistics", "randomised tests, regression, bootstrap", ["adstudy", "fraud"]],
-    ["AI evaluation", "test sets, safety checks, risk limits", ["nourishcart", "trialguide", "fraud", "rag"]],
-    ["LLMs and RAG", "retrieval, agents, fine-tuning", ["trialguide", "nourishcart", "rag", "civicvoice"]],
-    ["ML modelling", "PyTorch, XGBoost, scikit-learn", ["fraud", "lm", "trialguide", "carprice"]],
-    ["System design and APIs", "services, queues, REST", ["stayfit", "civicvoice"]],
+    ["Experiments and statistics", "randomised tests, regression, bootstrap", ["fraud", "adstudy"]],
+    ["AI evaluation", "test sets, safety checks, risk limits", ["marico", "nourishcart", "trialguide", "fraud", "rag"]],
+    ["LLMs, agents and RAG", "retrieval, agents, fine-tuning", ["marico", "nourishcart", "trialguide", "alertflow", "rag", "civicvoice"]],
+    ["ML modelling", "PyTorch, XGBoost, computer vision", ["fraud", "trialguide", "lm", "lidar"]],
+    ["System design and APIs", "services, queues, REST", ["marico", "alertflow", "stayfit", "civicvoice"]],
     ["Data and dashboards", "SQL, Python, Power BI", ["orange", "adstudy"]],
-    ["Product strategy", "teardowns, business models", ["spotify", "continuum", "driveros"]],
+    ["Product strategy", "teardowns, cases, business models", ["driveros", "clearquote", "spotify"]],
   ];
   const mx = $("#matrix");
   mx.style.gridTemplateColumns = `220px repeat(${COLS.length}, minmax(30px, 1fr)) 44px`;
@@ -541,4 +541,16 @@
   new IntersectionObserver((en, obs) => { if (en[0].isIntersecting) { mx.classList.add("in"); obs.disconnect(); } }, { threshold: 0.3 }).observe(mx);
   // Stagger the dots popping in
   $$(".cell button", mx).forEach((b, i) => { b.style.transitionDelay = (i * 0.025) + "s"; });
+
+  /* ------------------------------------------------------------------
+     12. Menu on small screens, and the back-to-top button
+     ------------------------------------------------------------------ */
+  const menuBtn = $(".bar-menu"), mnav = $("#mobileNav");
+  const setMenu = open => { mnav.hidden = !open; menuBtn.setAttribute("aria-expanded", open); menuBtn.classList.toggle("x", open); };
+  menuBtn.addEventListener("click", () => setMenu(mnav.hidden));
+  $$("a, button", mnav).forEach(a => a.addEventListener("click", () => setMenu(false)));
+  addEventListener("keydown", e => { if (e.key === "Escape") setMenu(false); });
+
+  const toTop = $(".to-top");
+  addEventListener("scroll", () => toTop.classList.toggle("show", scrollY > innerHeight * 1.2), { passive: true });
 }

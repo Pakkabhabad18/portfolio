@@ -23,9 +23,9 @@ const LINES = {
    Each line is drawn through `path` points in order; `future` is the
    dashed part that is still under construction.                        */
 const LINE_PATHS = {
-  A: { path: [[60, 720], [400, 720], [650, 470], [1395, 470]], future: [[1395, 470], [1600, 470]] },
+  A: { path: [[60, 720], [400, 720], [650, 470], [1470, 470]], future: [[1470, 470], [1600, 470]] },
   P: { path: [[660, 200], [1490, 200]],                         future: [[1490, 200], [1600, 200]] },
-  B: { path: [[660, 630], [1330, 630]],                         future: [[1330, 630], [1600, 630]] },
+  B: { path: [[660, 630], [1470, 630]],                         future: [[1470, 630], [1600, 630]] },
   H: { path: [[880, 630], [1180, 330], [1400, 330]],            future: [[1400, 330], [1600, 330]] },
 };
 
@@ -65,16 +65,23 @@ const STATIONS = [
     links: [{ label: "Code on GitHub", url: "https://github.com/Pakkabhabad18/Car-Price-Prediction-using-Python-and-Machine-Learning" }],
   },
   {
-    id: "lidar", title: "LiDAR rover", kind: "project", status: "past",
+    id: "lidar", title: "LiDAR rover", kind: "project", status: "recent",
     lines: ["A"], x: 220, y: 720, label: "down",
-    when: "2022 – 2023", sort: "2023-05",
-    tag: "B.Tech capstone", role: "B.Tech capstone",
-    short: "A small vehicle that avoids obstacles and follows lines in real time.",
-    problem: "Getting cheap hardware to navigate without hitting anything, using LiDAR, ultrasonic and IR sensors together.",
-    did: ["Viola-Jones detection to find obstacles, and vector geometry to plan a path around them.", "Control code in C and C++ on an Arduino."],
-    stats: [], stack: ["Computer vision", "C/C++", "Arduino"], img: null,
-    links: [{ label: "Repo on GitHub", url: "https://github.com/Pakkabhabad18/lidar-vision-autonomous-navigation" }],
+    when: "2022 – 2023, rebuilt Dec 2026", sort: "2026-12",
+    tag: "B.Tech capstone, rebuilt", role: "Individual",
+    short: "A four-wheel rover that avoids obstacles, maps a room with LiDAR, and drives toward targets it sees with a camera. The original code was lost, so I rebuilt it.",
+    problem: "Indoors there is no GPS and no prior map, so the rover has to work out where it is and what is around it at the same time (SLAM), and stay safe while doing it.",
+    did: [
+      "B.Tech: built and tested stage 1 on the real rover (3 ultrasonic sensors, Arduino Uno, L298N, 4 DC motors). Stage 2 (TF Mini Plus LiDAR on a servo, Raspberry Pi, SLAM) was designed but stopped when labs closed in the pandemic.",
+      "2026: rewrote the Arduino firmware, implemented Hector-style SLAM, obstacle avoidance and path planning in software, and compared Viola-Jones, HOG + SVM and a small CNN for target detection.",
+      "Every result says whether it came from a PC, a simulation or hardware. Nothing in the rebuild has run on the rover yet.",
+    ],
+    stats: [{ n: "283", l: "Python tests" }, { n: "85", l: "C++ firmware tests" }],
+    stack: ["Python", "C/C++", "Arduino", "SLAM", "Computer vision"],
+    img: "assets/work/lidar.jpg", imgAlt: "The B.Tech rover with labelled wheels, microcontroller, motor driver, battery and ultrasonic sensor",
+    links: [{ label: "Code and report on GitHub", url: "https://github.com/Pakkabhabad18/lidar-vision-autonomous-navigation" }],
   },
+
   {
     id: "orange", title: "Orange Business", kind: "work", status: "past",
     lines: ["A"], x: 300, y: 720, label: "down",
@@ -261,19 +268,28 @@ const STATIONS = [
   {
     id: "driveros", title: "DriverOS", kind: "project", status: "ongoing",
     lines: ["P"], x: 1490, y: 200, label: "up",
-    when: "Oct 2026 – mid 2027", sort: "2027-05",
+    when: "Oct 2026 – mid 2027 (Semester 3 done)", sort: "2026-12",
     tag: "M.Tech capstone", role: "Individual project. Mentor: Prof. Ramesh Loganathan",
-    short: "Shows drivers who work on several ride apps what they actually keep from each ride.",
-    problem: "Auto and cab drivers in Hyderabad switch between Rapido, Uber, Ola and Namma Yatri through the day. Each app shows its own fare. None of them shows what the driver keeps after fuel and commission, or how the week adds up across apps.",
+    short: "Shows drivers who work on several ride apps what each ride and each day really leaves them.",
+    problem: "Auto and cab drivers in Hyderabad work on Rapido, Uber, Ola and Namma Yatri at the same time. Each app shows only its own fare, so drivers can't see what a ride or a day leaves them after fuel, pickup distance and the daily passes they already paid. Since the apps moved from commission to fixed passes, a bad ride is the driver's loss, not the platform's.",
     did: [
-      "Profit shown on each ride request. The driver still accepts the ride in the ride app.",
-      "Daily, weekly and monthly take-home across all apps in one place.",
-      "An income statement a driver can show when applying for a loan.",
+      "Interviewed 14 drivers (9 auto, 5 cab) at Gachibowli, a Nanakramguda CNG station and Biodiversity Junction, in Telugu and Hindi. None of them could say what they really took home last week.",
+      "Tested 8 assumptions: 5 held, 2 partly, 1 did not. Drivers would not pay ₹49–99 upfront, so the core stays free.",
+      "Went from 5 insights to 6 POV and 6 HMW statements, then used RICE to pick one problem statement.",
+      "Designed the solution: profit after fuel and pickup on each ride request, one take-home number a day across all apps, and a weekly and monthly view. It never taps or accepts rides for the driver.",
+      "Semester 4: concept test with mock-ups, then a low-fi and a hi-fi prototype.",
     ],
-    stats: [{ n: "4", l: "ride apps in one view" }],
-    stack: ["Customer discovery", "Willingness to pay", "Product scoping"],
-    img: null, links: [{ label: "Progress on this page", url: "#now" }],
+    stats: [{ n: "14", l: "drivers interviewed" }, { n: "5 of 8", l: "assumptions held" }, { n: "0 of 14", l: "knew last week's real take-home" }],
+    stack: ["Customer interviews", "Assumption testing", "POV and HMW", "RICE", "Value proposition"],
+    img: "assets/work/driveros.jpg", imgAlt: "DriverOS pitch deck cover: See what every ride really pays, across every app you drive for",
+    links: [
+      { label: "Pitch deck (PDF)", url: "https://github.com/Pakkabhabad18/DriverOS/blob/main/docs/DriverOS_Final_Pitch_Deck.pdf" },
+      { label: "Customer validation report", url: "https://github.com/Pakkabhabad18/DriverOS/blob/main/docs/DriverOS_Customer_Validation_Report.pdf" },
+      { label: "Idea validation report", url: "https://github.com/Pakkabhabad18/DriverOS/blob/main/docs/DriverOS_Idea_Validation_Report.pdf" },
+      { label: "All documents on GitHub", url: "https://github.com/Pakkabhabad18/DriverOS" },
+    ],
   },
+
 
   /* ---------- AI & ML line (after IIIT) ---------- */
   {
@@ -340,9 +356,9 @@ const STATIONS = [
     ],
   },
   {
-    id: "fraud", title: "Card fraud below 1%", kind: "project", status: "ongoing",
+    id: "fraud", title: "Card fraud below 1%", mapLabel: "Card fraud", kind: "project", status: "recent",
     lines: ["A"], x: 1395, y: 470, label: "down",
-    when: "Sep – Nov 2026 (final 30 Nov)", sort: "2026-11",
+    when: "Completed Nov 2026", sort: "2026-11",
     tag: "Research project", role: "Individual project",
     short: "Do tabular foundation models beat XGBoost when only 0.17% of transactions are fraud?",
     problem: "TabPFN v2 and TabICLv2 predict from a table passed in as context, with no training. Published results say they match tuned tree models, but those tests skip heavily imbalanced data and score on ROC-AUC, which stays high even when a model misses most of the fraud.",
@@ -357,6 +373,7 @@ const STATIONS = [
     img: "assets/work/fraud.jpg", imgAlt: "Line chart: PR-AUC falls for every model as fraud gets rarer, from 20% to 0.172%",
     links: [
       { label: "Code and results", url: "https://github.com/Pakkabhabad18/tabular-fm-fraud-detection" },
+      { label: "Step-by-step project log", url: "https://github.com/Pakkabhabad18/tabular-fm-fraud-detection/blob/main/docs/PROJECT_LOG.md" },
       { label: "Mid-evaluation slides (PDF)", url: "https://github.com/Pakkabhabad18/tabular-fm-fraud-detection/blob/main/docs/mid_evaluation_slides.pdf" },
       { label: "Proposal (PDF)", url: "https://github.com/Pakkabhabad18/tabular-fm-fraud-detection/blob/main/docs/proposal.pdf" },
     ],
@@ -438,6 +455,70 @@ const STATIONS = [
     links: [
       { label: "Open the app", url: "https://masonrylab.vercel.app" },
       { label: "Code on GitHub", url: "https://github.com/Pakkabhabad18/masonrylab" },
+    ],
+  },
+
+  /* ---------- December 2026 ---------- */
+  {
+    id: "marico", title: "Marico Mitra", kind: "project", status: "recent",
+    lines: ["A", "B"], x: 1470, y: 470, y2: 630, label: "up",
+    when: "Dec 2026", sort: "2026-12",
+    tag: "AI voice sales agent", role: "Individual build, Marico AI-Powered General Trade Telecalling challenge",
+    short: "An AI agent that calls kirana shops in their own language, suggests what is due, checks distributor stock and takes a confirmed order.",
+    problem: "Marico reaches General Trade retailers through telecallers. A person can only make so many calls, shops are busy, languages change by region, and cross-sell chances get missed. The brief: an agent that feels like a sales rep, not an IVR.",
+    did: [
+      "Speaks 10 Indian languages and English, opens in the shop's preferred language, and switches when asked without losing the order.",
+      "Suggests products that are due from each shop's purchase history, checks the shop's own distributor before every suggestion, and offers an in-stock alternative when something is out.",
+      "Every order line goes through checks in code (real product, whole pieces, never above stock), is read back, and is placed only after a clear yes.",
+      "Handles busy shops, complaints, discount asks, do-not-call and \"talk to a person\". Works with no AI at all; an LLM only helps with unclear sentences.",
+      "Planned scale-up from a pilot to 5 lakh retailers in three stages.",
+    ],
+    stats: [{ n: "10 + English", l: "languages" }, { n: "143", l: "checks, incl. all 19 workbook scenarios" }, { n: "2,000", l: "random calls in the stress test" }],
+    stack: ["JavaScript", "Rule engine", "LLM (Sarvam, Gemini)", "Cloudflare Workers", "D1 (SQLite)", "GitHub Actions"],
+    img: "assets/work/marico.jpg", imgAlt: "Marico Mitra demo: today's call list on the left, the call screen and the live order on the right",
+    links: [
+      { label: "Try the live demo (Chrome)", url: "https://pakkabhabad18.github.io/marico-gt-voice-agent/" },
+      { label: "Scalability slides (PDF)", url: "https://github.com/Pakkabhabad18/marico-gt-voice-agent/blob/main/slides/Marico_Mitra_Scalability_Approach.pdf" },
+      { label: "Code on GitHub", url: "https://github.com/Pakkabhabad18/marico-gt-voice-agent" },
+    ],
+  },
+  {
+    id: "alertflow", title: "AlertFlow", kind: "project", status: "recent",
+    lines: ["B"], x: 1400, y: 630, label: "down",
+    when: "Dec 2026", sort: "2026-12",
+    tag: "Backend system", role: "Individual, timed engineering exercise",
+    short: "Takes in alerts from many customers, never loses one, and pages on-call for critical alerts within seconds, even when one customer floods it.",
+    problem: "One noisy customer can bury everyone else's alerts, and a crash can silently drop alerts that were already accepted.",
+    did: [
+      "Acknowledges an alert only after it is saved to disk; leases and a sweeper requeue anything a crashed worker held.",
+      "Separate lane with reserved workers for critical alerts, and round-robin across customers so one burst can't slow the others.",
+      "Groups repeats into incidents so engineers get one page, not hundreds. Optional AI summaries run after paging, checked by a second model from a different vendor.",
+      "Dashboard in React with live stats, incidents and per-customer fairness.",
+    ],
+    stats: [{ n: "0", l: "alerts lost out of 13,816 in a burst test" }, { n: "~0.07 s", l: "critical page latency (p95)" }, { n: "101", l: "incidents from 13,816 alerts" }],
+    stack: ["Python", "FastAPI", "SQLite", "React", "TypeScript"], img: null,
+    links: [
+      { label: "Code on GitHub", url: "https://github.com/Pakkabhabad18/alertflow" },
+      { label: "Engineering design", url: "https://github.com/Pakkabhabad18/alertflow/blob/main/docs/ENGINEERING_DESIGN.md" },
+    ],
+  },
+  {
+    id: "clearquote", title: "Clear Quote", kind: "project", status: "recent",
+    lines: ["P"], x: 1445, y: 200, label: "up",
+    when: "Dec 2026", sort: "2026-12",
+    tag: "PM case study prototype", role: "Individual case study (Livspace)",
+    short: "Shows a home-interiors customer which parts of a quote are fixed and which may change, before they pay.",
+    problem: "The first interiors quote is an estimate. Parts of it change after site measurement and design, but the customer only finds out later, which hurts trust and bookings after the first quote.",
+    did: [
+      "Designed a flow where the designer shares the quote, the homeowner sees fixed lines and likely ranges, and can ask why a line may change.",
+      "The quote can be shared with family; a family member asks about a line and the designer replies in context.",
+      "Built as a clickable prototype in a single HTML file. All names and prices are sample data.",
+    ],
+    stats: [], stack: ["Product case study", "Prototyping", "HTML"],
+    img: "assets/work/clearquote.jpg", imgAlt: "Clear Quote prototype: the designer's chat with a quote, and the steps of the flow",
+    links: [
+      { label: "Open the prototype", url: "https://pakkabhabad18.github.io/clear-quote/" },
+      { label: "Code on GitHub", url: "https://github.com/Pakkabhabad18/clear-quote" },
     ],
   },
 

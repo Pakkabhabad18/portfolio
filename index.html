@@ -32,8 +32,19 @@
       <a href="#contact">Contact</a>
     </nav>
     <button class="bar-search" type="button" data-open-palette aria-label="Search projects">Search <kbd>/</kbd></button>
+    <button class="bar-menu" type="button" aria-expanded="false" aria-controls="mobileNav" aria-label="Open menu"><span></span><span></span><span></span></button>
     <a class="bar-cv" href="docs/Prakash_Bhabad_Resume.pdf" target="_blank" rel="noopener">Resume ↓</a>
   </header>
+  <!-- Menu for phones and small screens -->
+  <nav class="mobile-nav" id="mobileNav" aria-label="Sections" hidden>
+    <a href="#about">About</a>
+    <a href="#experience">Experience</a>
+    <a href="#projects">Projects</a>
+    <a href="#exploring">Open to</a>
+    <a href="#journey">Journey</a>
+    <a href="#contact">Contact</a>
+    <button type="button" data-open-palette>Search projects</button>
+  </nav>
 
   <main>
 
@@ -71,10 +82,11 @@
       <div class="wrap">
         <div class="kpis" aria-label="Key numbers">
           <div><b data-count="5">5</b><span>hospital partnerships opened as a PM intern</span></div>
-          <div><b data-count="100">100</b><span>people tested NourishCart before launch</span></div>
-          <div><b data-count="441">441</b><span>checks written to evaluate 4 AI features</span></div>
-          <div><b data-count="15" data-suffix="%">15%</b><span>fewer stockouts from my analysis at Orange</span></div>
-          <div><b data-count="17" id="projCount">17</b><span>projects, most with live demos or code</span></div>
+          <div><b data-count="100">100</b><span>people tested NourishCart</span></div>
+          <div><b data-count="14">14</b><span>drivers interviewed for DriverOS</span></div>
+          <div><b data-count="441">441</b><span>checks written to evaluate AI features</span></div>
+          <div><b data-count="10">10</b><span>Indian languages my sales agent speaks</span></div>
+          <div><b data-count="20" id="projCount">20</b><span>projects, most with live demos or code</span></div>
         </div>
       </div>
 
@@ -111,7 +123,7 @@
             <img src="assets/photos/laptopdoc.jpg" alt="A doctor typing on a laptop with a stethoscope on the desk" loading="lazy" />
             <div><b class="tag A">AI evaluation</b><h3>Proving an AI feature works</h3><p>Hand-labelled test cases, safety checks, and numbers I can defend, before anyone calls it done.</p></div>
           </a>
-          <a class="fcard" href="#now-building">
+          <a class="fcard" href="#latest" data-open="driveros">
             <img src="assets/photos/auto.jpg" alt="A yellow and black auto rickshaw on a road in Jubilee Hills, Hyderabad" loading="lazy" />
             <div><b class="tag P">Products for India</b><h3>Tools for drivers, cooks and citizens</h3><p>People who juggle several apps a day and still can't see the one number they need.</p></div>
           </a>
@@ -193,53 +205,65 @@
         <h2 class="h2">Projects</h2>
         <p class="sub">What I'm building now, what I just shipped, and everything before. Every project opens into a full write-up with links.</p>
 
-        <!-- 3a. Now building -->
-        <h3 class="h3" id="now-building"><i class="live"></i> Building now</h3>
-        <div class="now-grid">
-          <article class="feature">
-            <img class="f-img" src="assets/photos/auto.jpg" alt="An auto rickshaw on a Hyderabad road" loading="lazy" />
-            <div class="f-body">
-              <p class="org"><b class="tag P">Product</b> M.Tech capstone&ensp;·&ensp;Oct 2026 to mid 2027&ensp;·&ensp;Mentor: Prof. Ramesh Loganathan</p>
-              <h3>DriverOS</h3>
-              <p class="q">Drivers on Rapido, Uber, Ola and Namma Yatri see a fare on every ride request. None of the apps shows what the driver actually keeps.</p>
-              <!-- How it works: small diagram -->
-              <div class="mini-flow" aria-label="How it works">
-                <div><i>1</i><b>Ride request</b><span>arrives in any ride app</span></div>
-                <div><i>2</i><b>Profit shown</b><span>fare minus fuel and commission</span></div>
-                <div><i>3</i><b>Take-home</b><span>by day, week and month, all apps</span></div>
-                <div><i>4</i><b>Income statement</b><span>a driver can show for a loan</span></div>
-              </div>
-              <ol class="road">
-                <li class="done">Idea approved <small>Oct 2026</small></li>
-                <li class="cur">Driver interviews: problem and willingness to pay</li>
-                <li>Pricing and feature priorities</li>
-                <li>MVP, then hi-fi prototype</li>
-                <li>Validation and go-to-market</li>
-              </ol>
-              <button class="link-btn" data-open="driveros">Read the full plan →</button>
-            </div>
-          </article>
+        <!-- 3a. Latest work -->
+        <h3 class="h3" id="latest"><i class="live"></i> Latest work</h3>
 
-          <article class="feature">
-            <div class="f-chart">
-              <svg id="fraudChart" viewBox="0 0 520 300" role="img" aria-label="Line chart of PR-AUC by fraud rate for four models"></svg>
+        <article class="shipped">
+          <div class="s-media">
+            <img src="assets/work/marico.jpg" alt="Marico Mitra demo: today's call list, the call screen and the live order" loading="lazy" width="1280" height="800" />
+          </div>
+          <div class="s-body">
+            <p class="org"><b class="tag A">AI &amp; ML</b><b class="tag B">Building</b> AI voice agent&ensp;·&ensp;Dec 2026&ensp;·&ensp;Marico build challenge</p>
+            <h3>Marico Mitra</h3>
+            <p class="q">An AI sales agent that calls kirana shops in their own language, suggests what is due, checks distributor stock and takes a confirmed order.</p>
+            <div class="journey-strip" aria-label="How a call goes">
+              <span>Opens in the shop's language</span><span>Suggests what's due</span><span>Checks distributor stock</span><span>Reads the order back</span><span>Places it on a clear yes</span>
             </div>
-            <div class="f-body">
-              <p class="org"><b class="tag A">AI &amp; ML</b> Research&ensp;·&ensp;Sep – Nov 2026&ensp;·&ensp;final report 30 Nov</p>
-              <h3>Card fraud below 1%</h3>
-              <p class="q">Tabular foundation models are said to match tuned tree models. Does that still hold when only 0.17% of transactions are fraud?</p>
-              <p class="note"><b>Reading the chart:</b> as fraud gets rarer (left to right), every model loses ground. With a random context the foundation models end about 0.10 below XGBoost trained on all the data. Showing them balanced sets of frauds closes most of that gap (0.858 vs 0.865), so the rows you choose matter more than the model.</p>
-              <div class="links">
-                <a href="https://github.com/Pakkabhabad18/tabular-fm-fraud-detection" target="_blank" rel="noopener">Code and results ↗</a>
-                <a href="https://github.com/Pakkabhabad18/tabular-fm-fraud-detection/blob/main/docs/mid_evaluation_slides.pdf" target="_blank" rel="noopener">Mid-evaluation slides ↗</a>
-              </div>
-              <button class="link-btn" data-open="fraud">Full write-up →</button>
+            <ul class="facts-list">
+              <li><b>10</b> Indian languages plus English, and it switches mid-call without losing the order.</li>
+              <li><b>143</b> automated checks, including all 19 scenarios from the brief, and a <b>2,000</b>-call stress test.</li>
+              <li>Order rules live in code, so the AI can never book something out of stock or invent a product.</li>
+            </ul>
+            <div class="links">
+              <a class="primary" href="https://pakkabhabad18.github.io/marico-gt-voice-agent/" target="_blank" rel="noopener">Try the live demo ↗</a>
+              <a href="https://github.com/Pakkabhabad18/marico-gt-voice-agent" target="_blank" rel="noopener">Code ↗</a>
+              <button class="link-btn" data-open="marico">Full write-up →</button>
             </div>
-          </article>
-        </div>
+            <p class="small-note">The demo works best in Chrome or Edge on a laptop, with the microphone allowed.</p>
+          </div>
+        </article>
 
-        <!-- 3b. Just shipped -->
-        <h3 class="h3">Just shipped</h3>
+        <article class="shipped flip">
+          <div class="s-media">
+            <img src="assets/work/driveros-validation.jpg" alt="DriverOS customer validation slide: 14 drivers interviewed, 5 of 8 assumptions held" loading="lazy" width="1400" height="788" />
+          </div>
+          <div class="s-body">
+            <p class="org"><b class="tag P">Product</b> M.Tech capstone&ensp;·&ensp;Semester 3 done, Semester 4 next&ensp;·&ensp;Mentor: Prof. Ramesh Loganathan</p>
+            <h3>DriverOS</h3>
+            <p class="q">Drivers on Rapido, Uber, Ola and Namma Yatri see a fare on every ride request. None of the apps shows what the driver actually keeps.</p>
+            <div class="mini-flow" aria-label="How it works">
+              <div><i>1</i><b>Ride request</b><span>profit after fuel and pickup, before he accepts</span></div>
+              <div><i>2</i><b>At the fuel bunk</b><span>says what he spent, logged in seconds</span></div>
+              <div><i>3</i><b>End of the day</b><span>one real take-home number, across apps</span></div>
+              <div><i>4</i><b>Sunday</b><span>best app and hours, which pass paid off</span></div>
+            </div>
+            <ol class="road">
+              <li class="done">Domain research</li>
+              <li class="done">14 driver interviews <small>Sem 3</small></li>
+              <li class="done">Problem statement <small>Sem 3 jury</small></li>
+              <li class="cur">Concept test with mock-ups <small>Sem 4</small></li>
+              <li>Low-fi, then hi-fi prototype</li>
+            </ol>
+            <div class="links">
+              <a class="primary" href="https://github.com/Pakkabhabad18/DriverOS/blob/main/docs/DriverOS_Final_Pitch_Deck.pdf" target="_blank" rel="noopener">Pitch deck ↗</a>
+              <a href="https://github.com/Pakkabhabad18/DriverOS/blob/main/docs/DriverOS_Customer_Validation_Report.pdf" target="_blank" rel="noopener">Validation report ↗</a>
+              <button class="link-btn" data-open="driveros">Full write-up →</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 3b. Recently shipped -->
+        <h3 class="h3">Recently shipped</h3>
 
         <article class="shipped">
           <div class="s-media">
@@ -295,6 +319,23 @@
               <a href="https://github.com/Pakkabhabad18/trialguide/blob/main/docs/final_report/Zenith_final_report.pdf" target="_blank" rel="noopener">Report ↗</a>
               <a href="https://github.com/Pakkabhabad18/trialguide" target="_blank" rel="noopener">Code ↗</a>
               <button class="link-btn" data-open="trialguide">Full write-up →</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="shipped">
+          <div class="s-media chart-box">
+            <svg id="fraudChart" viewBox="0 0 520 300" role="img" aria-label="Line chart of PR-AUC by fraud rate for four models"></svg>
+          </div>
+          <div class="s-body">
+            <p class="org"><b class="tag A">AI &amp; ML</b> Research&ensp;·&ensp;Completed Nov 2026</p>
+            <h3>Card fraud below 1%</h3>
+            <p class="q">Tabular foundation models are said to match tuned tree models. Does that still hold when only 0.17% of transactions are fraud?</p>
+            <p class="note"><b>Reading the chart:</b> as fraud gets rarer (left to right), every model loses ground. With a random context the foundation models end about 0.10 below XGBoost trained on all the data. Showing them balanced sets of frauds closes most of that gap (0.858 vs 0.865), so the rows you choose matter more than the model.</p>
+            <div class="links">
+              <a class="primary" href="https://github.com/Pakkabhabad18/tabular-fm-fraud-detection" target="_blank" rel="noopener">Code and results ↗</a>
+              <a href="https://github.com/Pakkabhabad18/tabular-fm-fraud-detection/blob/main/docs/mid_evaluation_slides.pdf" target="_blank" rel="noopener">Slides ↗</a>
+              <button class="link-btn" data-open="fraud">Full write-up →</button>
             </div>
           </div>
         </article>
@@ -404,7 +445,7 @@
           <div class="tl"><b>2023</b><h4>First job</h4><p>Data Science Intern at Orange Business, Mumbai: analysis, automation and dashboards for supply chain teams.</p></div>
           <div class="tl"><b>2024 – 2025</b><h4>GATE</h4><p>Qualified GATE Data Science &amp; AI (2024) and Computer Science (2025).</p></div>
           <div class="tl"><b>2025</b><h4>M.Tech at IIIT Hyderabad</h4><p>Product Design and Management. CGPA 8.06. Most projects on this page are from here.</p></div>
-          <div class="tl"><b>2026</b><h4>Health AI</h4><p>PM intern at Anjani Innovations; shipped NourishCart and TrialGuide.</p></div>
+          <div class="tl"><b>2026</b><h4>Health AI</h4><p>PM intern at Anjani Innovations; shipped NourishCart, TrialGuide and Marico Mitra; DriverOS through its first jury.</p></div>
           <div class="tl next"><b>2027</b><h4>Next: your team?</h4><p>Graduating, and ready for a product or AI role.</p></div>
         </div>
         <figure class="city">
@@ -449,6 +490,9 @@
       </span>
     </div>
   </footer>
+
+  <!-- Back to top: appears after you scroll down -->
+  <a class="to-top" href="#about" aria-label="Back to top">↑</a>
 
   <!-- ===================== PROJECT PANEL ===================== -->
   <aside class="panel" id="panel" aria-hidden="true" aria-label="Project details"><div class="panel-body"></div></aside>
