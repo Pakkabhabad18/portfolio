@@ -1,0 +1,97 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Access request triage</title>
+<meta name="claude:search" content="A prototype review screen for access requests, ranked by a model's chance that a manager would deny them. A slider sets how far down the queue a reviewer reads and shows how many past denials that would catch. Each request shows what peers in the same role, department and under the same manager got. Built on the public Amazon Employee Access data.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0f1a,#e8ecf8);--soft:light-dark(#4a5263,#9aa3b8);--zone:light-dark(#eef2ff,#141a2e);--line:light-dark(#d9def0,#26304a);--cobalt:#1240e0;--deny:light-dark(#c2261b,#ff7a6e);--ok:light-dark(#1d6b3a,#6fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--cobalt);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 28px)}
+h1{font:600 clamp(30px,4vw,46px)/1.05 'Space Grotesk',system-ui,sans-serif;margin:0 0 8px}
+header p{margin:0;max-width:70ch;color:#dfe6ff}
+h2{font:600 22px/1.2 'Space Grotesk',system-ui,sans-serif;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;margin-top:16px}
+.k{background:var(--zone);padding:14px 16px;border-radius:6px}
+.k b{display:block;font:600 32px/1.1 'Space Grotesk',system-ui,sans-serif}
+.k span{font-size:14px;color:var(--soft)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
+input[type=range]{flex:1 1 260px;accent-color:var(--cobalt);height:44px}
+button{font:500 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+button.on{background:var(--cobalt);color:#fff;border-color:var(--cobalt)}
+.bar{height:14px;background:var(--zone);border-radius:7px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:var(--cobalt)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-weight:600;font-size:13px;color:var(--soft);padding:8px;border-bottom:2px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.p{font:600 20px 'Space Grotesk',system-ui,sans-serif}
+.ev{font-size:14px;color:var(--soft)}
+.act{display:flex;gap:6px;flex-wrap:wrap}.act button{min-height:36px;font-size:14px}
+.past{font-size:13px;font-weight:600}.past.d{color:var(--deny)}.past.a{color:var(--ok)}
+.note{font-size:14px;color:var(--soft);max-width:80ch}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<header class="band"><div class="wrap">
+<p style="margin:0 0 10px"><a href="../" style="color:#fff">Prakash Bhabad · portfolio</a> · <a href="https://github.com/Pakkabhabad18/tabular-fm-fraud-detection/blob/main/notebooks/11_access_request_triage.ipynb" style="color:#fff">notebook and code</a></p>
+<h1>Access request triage</h1>
+<p>A review queue for new access requests, ordered by a model's chance that the manager will deny the request. Prototype on real, anonymised requests: 6,554 held-out requests from the public Amazon Employee Access data, scored by XGBoost.</p>
+</div></header>
+<section class="band"><div class="wrap">
+<h2>How far down the queue should a reviewer read?</h2>
+<div class="ctl"><input type="range" id="cut" min="1" max="100" step="1" value="5" aria-label="Share of the queue to read, in percent"></div>
+<div class="ctl" id="presets"></div>
+<div class="bar"><i id="fill"></i></div>
+<div class="grid">
+<div class="k"><b id="kRead"></b><span>requests a reviewer reads</span></div>
+<div class="k"><b id="kShare"></b><span>of the queue</span></div>
+<div class="k"><b id="kCaught"></b><span>of past denials caught</span></div>
+<div class="k"><b id="kMiss"></b><span>denied requests below the line</span></div>
+</div>
+<p class="note">The preset buttons are thresholds picked on a separate validation split to catch 50% to 95% of denials, then applied unchanged here. Requests below the line go through the normal manager approval, not reviewed first. A denial is a past manager decision, not a measured risk.</p>
+</div></section>
+<section class="band" style="background:var(--zone)"><div class="wrap">
+<h2>Top of the queue</h2>
+<div class="ctl"><button id="showPast" aria-pressed="false">Show what the manager decided</button><span class="note" id="dec"></span></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Request</th><th>Chance of denial</th><th>What peers got (training history)</th><th>Decision</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="note">Column names are real; values are ID codes in the public data, so a resource shows as a number. The chance of denial is the XGBoost score after isotonic calibration on the validation split. Peer counts are context for the reviewer, not the reason for the score: most of the model's signal comes from the ID columns themselves. First 40 requests above the line are listed.</p>
+</div></section>
+<script>
+{
+const D={"n":6554,"denied":379,"top":[{"id":21818,"res":38710,"title":117879,"dept":117878,"mgr":56606,"p":1.0,"y":1,"t":[3,0],"m":[0,0],"d":[1,0],"r":[14,0]},{"id":14681,"res":33054,"title":118702,"dept":120417,"mgr":51345,"p":1.0,"y":1,"t":[0,0],"m":[0,0],"d":[0,0],"r":[71,2]},{"id":10282,"res":73494,"title":118702,"dept":120417,"mgr":51345,"p":1.0,"y":1,"t":[0,0],"m":[0,0],"d":[0,0],"r":[0,0]},{"id":16799,"res":33054,"title":118674,"dept":118560,"mgr":18011,"p":1.0,"y":0,"t":[1,1],"m":[0,0],"d":[0,0],"r":[71,2]},{"id":29585,"res":29291,"title":119346,"dept":118910,"mgr":52687,"p":1.0,"y":1,"t":[0,0],"m":[0,0],"d":[0,0],"r":[0,0]},{"id":7626,"res":31441,"title":119976,"dept":120574,"mgr":29575,"p":1.0,"y":1,"t":[0,0],"m":[0,0],"d":[0,0],"r":[47,2]},{"id":28045,"res":42710,"title":118995,"dept":118623,"mgr":18096,"p":1.0,"y":1,"t":[1,1],"m":[0,0],"d":[2,2],"r":[3,2]},{"id":7552,"res":45192,"title":118321,"dept":118992,"mgr":54618,"p":1.0,"y":1,"t":[2,0],"m":[0,0],"d":[0,0],"r":[3,0]},{"id":119,"res":38655,"title":118043,"dept":118042,"mgr":17614,"p":1.0,"y":0,"t":[0,0],"m":[0,0],"d":[0,0],"r":[2,0]},{"id":12675,"res":23728,"title":118784,"dept":118992,"mgr":14638,"p":1.0,"y":1,"t":[0,0],"m":[0,0],"d":[0,0],"r":[2,0]},{"id":19049,"res":39981,"title":120344,"dept":118631,"mgr":2837,"p":1.0,"y":1,"t":[0,0],"m":[0,0],"d":[0,0],"r":[0,0]},{"id":8509,"res":32568,"title":117905,"dept":118746,"mgr":70062,"p":1.0,"y":1,"t":[0,0],"m":[0,0],"d":[0,0],"r":[0,0]},{"id":13288,"res":45300,"title":118811,"dept":118560,"mgr":20916,"p":1.0,"y":0,"t":[0,0],"m":[0,0],"d":[0,0],"r":[26,1]},{"id":11738,"res":80733,"title":118702,"dept":120417,"mgr":51345,"p":0.88,"y":1,"t":[0,0],"m":[0,0],"d":[0,0],"r":[0,0]},{"id":7566,"res":19712,"title":118995,"dept":118623,"mgr":18096,"p":0.88,"y":1,"t":[1,1],"m":[0,0],"d":[2,2],"r":[2,2]},{"id":2014,"res":42710,"title":118995,"dept":118623,"mgr":18073,"p":0.88,"y":1,"t":[1,1],"m":[1,1],"d":[2,2],"r":[3,2]},{"id":12852,"res":80865,"title":118674,"dept":118560,"mgr":18011,"p":0.88,"y":0,"t":[0,0],"m":[0,0],"d":[0,0],"r":[0,0]},{"id":30550,"res":27416,"title":117879,"dept":117941,"mgr":60180,"p":0.88,"y":1,"t":[9,7],"m":[0,0],"d":[3,3],"r":[22,10]},{"id":13478,"res":80855,"title":118396,"dept":118395,"mgr":3811,"p":0.88,"y":1,"t":[0,0],"m":[0,0],"d":[1,0],"r":[1,0]},{"id":30016,"res":931,"title":117905,"dept":119824,"mgr":8698,"p":0.88,"y":1,"t":[0,0],"m":[0,0],"d":[0,0],"r":[1,0]},{"id":4861,"res":45652,"title":118321,"dept":118992,"mgr":54618,"p":0.88,"y":1,"t":[8,1],"m":[0,0],"d":[0,0],"r":[14,1]},{"id":5329,"res":73498,"title":118043,"dept":118042,"mgr":17614,"p":0.88,"y":1,"t":[1,0],"m":[0,0],"d":[0,0],"r":[1,0]},{"id":681,"res":38480,"title":117879,"dept":117878,"mgr":51382,"p":0.88,"y":1,"t":[1,0],"m":[0,0],"d":[0,0],"r":[7,0]},{"id":6838,"res":45326,"title":117905,"dept":119824,"mgr":8698,"p":0.88,"y":1,"t":[0,0],"m":[0,0],"d":[0,0],"r":[0,0]},{"id":11050,"res":39397,"title":117905,"dept":118746,"mgr":70062,"p":0.88,"y":1,"t":[0,0],"m":[0,0],"d":[1,1],"r":[3,2]},{"id":28124,"res":40059,"title":117905,"dept":119824,"mgr":8698,"p":0.88,"y":1,"t":[0,0],"m":[0,0],"d":[0,0],"r":[1,1]},{"id":11542,"res":20299,"title":179731,"dept":119569,"mgr":27518,"p":0.88,"y":1,"t":[3,2],"m":[1,1],"d":[3,2],"r":[45,6]},{"id":91,"res":22956,"title":118321,"dept":118706,"mgr":3967,"p":0.88,"y":1,"t":[1,1],"m":[0,0],"d":[1,1],"r":[4,4]},{"id":3502,"res":90483,"title":118396,"dept":118395,"mgr":3811,"p":0.88,"y":0,"t":[0,0],"m":[0,0],"d":[0,0],"r":[0,0]},{"id":6705,"res":2824,"title":120344,"dept":118631,"mgr":2837,"p":0.88,"y":1,"t":[0,0],"m":[0,0],"d":[0,0],"r":[4,0]},{"id":16292,"res":21711,"title":118784,"dept":119972,"mgr":4626,"p":0.88,"y":1,"t":[0,0],"m":[0,0],"d":[0,0],"r":[0,0]},{"id":4361,"res":28515,"title":117899,"dept":118221,"mgr":71279,"p":0.88,"y":1,"t":[1,0],"m":[0,0],"d":[0,0],"r":[1,0]},{"id":23174,"res":75216,"title":259173,"dept":118623,"mgr":15484,"p":0.88,"y":1,"t":[1,0],"m":[1,1],"d":[6,1],"r":[14,4]},{"id":19347,"res":39331,"title":119587,"dept":120417,"mgr":15889,"p":0.88,"y":0,"t":[0,0],"m":[0,0],"d":[0,0],"r":[19,1]},{"id":16969,"res":27831,"title":117899,"dept":118221,"mgr":13262,"p":0.88,"y":0,"t":[2,2],"m":[0,0],"d":[2,2],"r":[2,2]},{"id":29781,"res":33236,"title":118028,"dept":118507,"mgr":1725,"p":0.88,"y":1,"t":[0,0],"m":[0,0],"d":[2,0],"r":[4,1]},{"id":18047,"res":7543,"title":118321,"dept":118992,"mgr":54618,"p":0.88,"y":1,"t":[46,4],"m":[0,0],"d":[5,1],"r":[109,7]},{"id":21846,"res":15714,"title":126684,"dept":117945,"mgr":58702,"p":0.88,"y":1,"t":[4,0],"m":[0,0],"d":[18,1],"r":[44,4]},{"id":12805,"res":34249,"title":119928,"dept":120291,"mgr":4100,"p":0.88,"y":1,"t":[0,0],"m":[0,0],"d":[0,0],"r":[0,0]},{"id":16510,"res":13878,"title":117879,"dept":117941,"mgr":19881,"p":0.88,"y":0,"t":[54,8],"m":[0,0],"d":[21,2],"r":[132,12]},{"id":7901,"res":81070,"title":118321,"dept":123757,"mgr":18189,"p":0.88,"y":0,"t":[0,0],"m":[0,0],"d":[0,0],"r":[3,0]},{"id":12506,"res":79317,"title":118396,"dept":119984,"mgr":46526,"p":0.88,"y":0,"t":[0,0],"m":[0,0],"d":[0,0],"r":[0,0]},{"id":15912,"res":37737,"title":117879,"dept":117878,"mgr":50327,"p":0.88,"y":1,"t":[1,0],"m":[0,0],"d":[1,1],"r":[5,1]},{"id":7527,"res":44976,"title":117946,"dept":117945,"mgr":7708,"p":0.88,"y":1,"t":[3,3],"m":[0,0],"d":[2,2],"r":[3,3]},{"id":29320,"res":6673,"title":118784,"dept":119972,"mgr":4626,"p":0.88,"y":1,"t":[1,0],"m":[0,0],"d":[0,0],"r":[1,0]},{"id":20960,"res":41279,"title":120313,"dept":120304,"mgr":15894,"p":0.88,"y":0,"t":[0,0],"m":[0,0],"d":[0,0],"r":[9,0]},{"id":32236,"res":20312,"title":118636,"dept":120694,"mgr":2163,"p":0.88,"y":1,"t":[0,0],"m":[0,0],"d":[1,0],"r":[9,1]},{"id":8498,"res":39957,"title":118321,"dept":118481,"mgr":7370,"p":0.88,"y":1,"t":[0,0],"m":[0,0],"d":[0,0],"r":[0,0]},{"id":19696,"res":22482,"title":120773,"dept":118391,"mgr":49574,"p":0.88,"y":1,"t":[0,0],"m":[0,0],"d":[0,0],"r":[0,0]},{"id":19818,"res":45856,"title":118747,"dept":118933,"mgr":3697,"p":0.88,"y":1,"t":[1,0],"m":[0,0],"d":[0,0],"r":[8,1]},{"id":16461,"res":22481,"title":120773,"dept":118391,"mgr":49574,"p":0.88,"y":1,"t":[0,0],"m":[0,0],"d":[0,0],"r":[1,0]},{"id":18148,"res":74874,"title":117879,"dept":117878,"mgr":56596,"p":0.88,"y":0,"t":[1,0],"m":[0,0],"d":[1,0],"r":[1,0]},{"id":10326,"res":27416,"title":117879,"dept":117884,"mgr":53481,"p":0.88,"y":1,"t":[9,7],"m":[0,0],"d":[4,3],"r":[22,10]},{"id":15488,"res":75305,"title":118321,"dept":118992,"mgr":4084,"p":0.88,"y":1,"t":[0,0],"m":[0,0],"d":[0,0],"r":[4,0]},{"id":21284,"res":43443,"title":118784,"dept":123125,"mgr":19830,"p":0.88,"y":1,"t":[0,0],"m":[0,0],"d":[0,0],"r":[0,0]},{"id":1915,"res":153,"title":118784,"dept":118404,"mgr":71215,"p":0.88,"y":1,"t":[1,0],"m":[0,0],"d":[0,0],"r":[12,1]},{"id":14881,"res":16767,"title":118563,"dept":122870,"mgr":3270,"p":0.88,"y":1,"t":[0,0],"m":[1,1],"d":[0,0],"r":[12,2]},{"id":21072,"res":42093,"title":118702,"dept":120417,"mgr":15889,"p":0.88,"y":1,"t":[1,0],"m":[0,0],"d":[0,0],"r":[125,8]},{"id":20991,"res":39264,"title":118995,"dept":118623,"mgr":32795,"p":0.88,"y":1,"t":[19,5],"m":[2,0],"d":[18,2],"r":[42,5]},{"id":29387,"res":38723,"title":118321,"dept":118992,"mgr":4084,"p":0.88,"y":0,"t":[1,0],"m":[0,0],"d":[0,0],"r":[8,1]}],"presets":[{"target":0.5,"read":301,"caught":169},{"target":0.7,"read":1160,"caught":266},{"target":0.8,"read":1777,"caught":298},{"target":0.9,"read":3324,"caught":342},{"target":0.95,"read":4665,"caught":361}],"cum100":[0,52,94,128,153,173,191,205,218,224,228,237,239,243,250,252,254,260,267,274,275,282,285,287,288,290,292,297,300,303,304,308,312,313,315,316,320,320,325,327,329,331,331,332,335,336,336,337,337,339,341,342,343,347,352,353,353,354,354,354,357,357,357,358,358,358,359,359,360,360,361,361,361,364,365,365,365,366,367,369,370,371,371,371,371,373,374,374,374,375,376,376,376,377,377,377,377,377,377,378,379]};
+let K=0,C=0;
+const $=id=>document.getElementById(id);const pct=x=>(100*x).toFixed(0)+'%';
+const dec={};let showPast=false;
+const peer=(lbl,c)=>c[0]?`${c[0]-c[1]} of ${c[0]} ${lbl} approved`:`nobody ${lbl} asked for it`;
+function rows(k){
+ const list=D.top.slice(0,Math.min(40,k));
+ $('rows').innerHTML=list.map(r=>{
+  const d=dec[r.id]||'';
+  const past=showPast?`<div class="past ${r.y?'d':'a'}">Manager ${r.y?'denied':'approved'}</div>`:'';
+  return `<tr><td><b>Resource ${r.res}</b><div class="ev">role title ${r.title} · dept ${r.dept} · manager ${r.mgr}</div></td>
+  <td class="p">${r.p>=0.99?'99%+':pct(r.p)}</td>
+  <td class="ev">${peer('with the same role title',r.t)}<br>${peer('in the same department',r.d)}<br>${peer('under the same manager',r.m)}<br>resource asked ${r.r[0]} times, ${r.r[1]} denied</td>
+  <td><div class="act">${['Approve','Deny','Ask manager'].map(a=>`<button data-id="${r.id}" data-a="${a}" class="${d===a?'on':''}" aria-pressed="${d===a}">${a}</button>`).join('')}</div>${past}</td></tr>`}).join('');
+ const n=Object.keys(dec).length;$('dec').textContent=n?`${n} decided in this session (kept on this page only)`:'';
+}
+function show(k,c,preset){
+ K=k;C=c;
+ $('kRead').textContent=k.toLocaleString();$('kShare').textContent=pct(k/D.n);
+ $('kCaught').textContent=pct(c/D.denied);$('kMiss').textContent=(D.denied-c).toLocaleString()+' of '+D.denied;
+ $('fill').style.width=(100*k/D.n)+'%';
+ for(const b of document.querySelectorAll('#presets button'))b.classList.toggle('on',+b.dataset.i===preset);
+ rows(k);
+}
+function fromSlider(){const i=+$('cut').value;show(Math.round(D.n*i/100),D.cum100[i],-1)}
+function fromPreset(i){const p=D.presets[i];$('cut').value=Math.round(100*p.read/D.n);show(p.read,p.caught,i)}
+$('presets').innerHTML=D.presets.map((p,i)=>`<button data-i="${i}">Catch ${pct(p.target)}</button>`).join('');
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(b)fromPreset(+b.dataset.i)});
+$('cut').addEventListener('input',fromSlider);
+$('rows').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.id;dec[id]=dec[id]===b.dataset.a?undefined:b.dataset.a;if(!dec[id])delete dec[id];rows(K)});
+$('showPast').addEventListener('click',()=>{showPast=!showPast;$('showPast').setAttribute('aria-pressed',showPast);$('showPast').classList.toggle('on',showPast);rows(K)});
+fromPreset(0);
+}
+</script></body></html>
