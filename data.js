@@ -25,7 +25,7 @@ const LINES = {
 const LINE_PATHS = {
   A: { path: [[60, 720], [400, 720], [650, 470], [1470, 470]], future: [[1470, 470], [1600, 470]] },
   P: { path: [[660, 200], [1490, 200]],                         future: [[1490, 200], [1600, 200]] },
-  B: { path: [[660, 630], [1470, 630]],                         future: [[1470, 630], [1600, 630]] },
+  B: { path: [[660, 630], [1505, 630]],                         future: [[1505, 630], [1600, 630]] },
   H: { path: [[880, 630], [1180, 330], [1400, 330]],            future: [[1400, 330], [1600, 330]] },
 };
 
@@ -268,7 +268,7 @@ const STATIONS = [
   {
     id: "driveros", title: "DriverOS", kind: "project", status: "ongoing",
     lines: ["P"], x: 1490, y: 200, label: "up",
-    when: "Oct 2026 – mid 2027 (Semester 3 done)", sort: "2026-12",
+    when: "Part 1 done (Semester 3), part 2 ongoing", sort: "2026-12",
     tag: "M.Tech capstone", role: "Individual project. Mentor: Prof. Ramesh Loganathan",
     short: "Shows drivers who work on several ride apps what each ride and each day really leaves them.",
     problem: "Auto and cab drivers in Hyderabad work on Rapido, Uber, Ola and Namma Yatri at the same time. Each app shows only its own fare, so drivers can't see what a ride or a day leaves them after fuel, pickup distance and the daily passes they already paid. Since the apps moved from commission to fixed passes, a bad ride is the driver's loss, not the platform's.",
@@ -277,7 +277,7 @@ const STATIONS = [
       "Tested 8 assumptions: 5 held, 2 partly, 1 did not. Drivers would not pay ₹49–99 upfront, so the core stays free.",
       "Went from 5 insights to 6 POV and 6 HMW statements, then used RICE to pick one problem statement.",
       "Designed the solution: profit after fuel and pickup on each ride request, one take-home number a day across all apps, and a weekly and monthly view. It never taps or accepts rides for the driver.",
-      "Semester 4: concept test with mock-ups, then a low-fi and a hi-fi prototype.",
+      "Part 2 (Semester 4, ongoing): concept test with mock-ups, then a low-fi and a hi-fi prototype.",
     ],
     stats: [{ n: "14", l: "drivers interviewed" }, { n: "5 of 8", l: "assumptions held" }, { n: "0 of 14", l: "knew last week's real take-home" }],
     stack: ["Customer interviews", "Assumption testing", "POV and HMW", "RICE", "Value proposition"],
@@ -357,7 +357,7 @@ const STATIONS = [
   },
   {
     id: "fraud", title: "Card fraud below 1%", mapLabel: "Card fraud", kind: "project", status: "recent",
-    lines: ["A"], x: 1395, y: 470, label: "down",
+    lines: ["A"], x: 1380, y: 470, label: "down",
     when: "Completed Nov 2026", sort: "2026-11",
     tag: "Research project", role: "Individual project",
     short: "Do tabular foundation models beat XGBoost when only 0.17% of transactions are fraud?",
@@ -524,6 +524,53 @@ const STATIONS = [
     links: [
       { label: "Open the prototype", url: "https://pakkabhabad18.github.io/clear-quote/" },
       { label: "Code on GitHub", url: "https://github.com/Pakkabhabad18/clear-quote" },
+    ],
+  },
+
+  /* ---------- Identity and access ---------- */
+  {
+    id: "accessguide", title: "AccessGuide", kind: "project", status: "ongoing",
+    lines: ["B"], x: 1505, y: 630, label: "up",
+    when: "Dec 2026, in progress (phases 0 to 2a of 11 done)", sort: "2026-12",
+    tag: "Access reviews for GitHub", role: "Individual project",
+    short: "Finds stale and risky access in a GitHub organisation, shows how each person got it, and gives a reason for every keep-or-remove decision.",
+    problem: "Small teams give GitHub access freely and rarely take it back: former interns with admin, deploy keys from old experiments, secrets nobody rotated. GitHub shows access one repo at a time with no usage data, and the governance tools that fix this are priced for large enterprises. A normal access review asks an owner to approve lines they can't judge, so they approve everything.",
+    did: [
+      "Wrote the PRD first: three personas (org owner, maintainer, member), user stories with acceptance criteria, and the two errors to measure, keeping risky access and removing access someone needs.",
+      "Compared 7 products from public sources (SailPoint, Saviynt, Okta Identity Governance, Veza, ConductorOne, Lumos and GitHub's own settings) to find the gap: small teams.",
+      "Built a read-only GitHub scan, a shared data model, effective access with every path that grants it (direct, team, nested team, base permission, owner), an access graph and 12 finding rules such as DORMANT_ADMIN and STALE_DEPLOY_KEY.",
+      "55 tests, all on synthetic data. Not run on a real organisation yet; recommendations, the review queue and safe apply are the next phases.",
+    ],
+    stats: [{ n: "12", l: "finding rules" }, { n: "7", l: "products compared" }, { n: "55", l: "tests (synthetic data)" }],
+    stack: ["PRD", "Competitive analysis", "Python", "NetworkX", "SQLite", "GitHub API"],
+    img: null,
+    links: [
+      { label: "Code on GitHub", url: "https://github.com/Pakkabhabad18/accessguide" },
+      { label: "PRD", url: "https://github.com/Pakkabhabad18/accessguide/blob/main/docs/PRD.md" },
+      { label: "Competitor comparison", url: "https://github.com/Pakkabhabad18/accessguide/blob/main/docs/competitors.md" },
+      { label: "Decision log", url: "https://github.com/Pakkabhabad18/accessguide/blob/main/docs/decision_log.md" },
+    ],
+  },
+  {
+    id: "triage", title: "Access request triage", kind: "project", status: "recent", noMap: true,
+    lines: ["A", "P"], x: 0, y: 0,
+    when: "Completed Dec 2026", sort: "2026-12",
+    tag: "ML prototype and one-page PRD", role: "Individual, extension of the card fraud project",
+    short: "Puts the access requests a manager is most likely to deny at the top of the review queue, with a calibrated chance and what similar people got.",
+    problem: "94 of every 100 access requests are approved, so the few that will be denied wait in the same line as routine ones and get the same quick look.",
+    did: [
+      "Applied the card fraud pipeline to 32,769 real, anonymised requests from the public Amazon Employee Access data (5.8% denied), with every choice made on a validation split.",
+      "Reading the top 6% of the queue catches 48% of past denials; half the queue catches 87%.",
+      "Calibrated the scores so the number shown to a reviewer reads as a probability (error 0.032 down to 0.006).",
+      "Wrote a one-page PRD with success metrics and a guardrail against rubber-stamping, and built a reviewer screen. The model only orders the queue; a person makes every decision.",
+    ],
+    stats: [{ n: "32,769", l: "real access requests" }, { n: "48%", l: "of denials in the top 6% of the queue" }, { n: "0.456", l: "PR-AUC (random order 0.058)" }],
+    stack: ["XGBoost", "Calibration", "PRD", "Prototype"],
+    img: "assets/work/triage.jpg", imgAlt: "Access request triage prototype: a slider for how far down the queue to read, and how many past denials that catches",
+    links: [
+      { label: "Open the prototype", url: "docs/access-triage.html" },
+      { label: "One-page PRD", url: "https://github.com/Pakkabhabad18/tabular-fm-fraud-detection/blob/main/docs/access_request_triage_prd.md" },
+      { label: "Notebook", url: "https://github.com/Pakkabhabad18/tabular-fm-fraud-detection/blob/main/notebooks/11_access_request_triage.ipynb" },
     ],
   },
 

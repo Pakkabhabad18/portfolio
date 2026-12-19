@@ -63,8 +63,8 @@
   }
 
   // "You are here" marker at November 2026
-  el("line", { x1: 1527, y1: 150, x2: 1527, y2: 690 }, gPin);
-  const here = el("text", { x: 1520, y: 770, "text-anchor": "end" }, gPin);
+  el("line", { x1: 1548, y1: 150, x2: 1548, y2: 690 }, gPin);
+  const here = el("text", { x: 1542, y: 790, "text-anchor": "end" }, gPin);
   here.textContent = "you are here (Dec 2026)";
 
   // Rough dates along the bottom so the map reads left to right in time
@@ -76,6 +76,7 @@
   // Stations
   const stationEls = {};
   STATIONS.forEach(s => {
+    if (s.noMap) return;            // a few projects live only in the cards, not on the map
     const g = el("g", { class: `stn ${s.status}`, tabindex: 0, role: "button", "aria-label": `${s.title}, ${s.when}`, "data-id": s.id }, gStations);
     const multi = s.lines.length > 1;
     if (s.y2) {
@@ -394,7 +395,7 @@
     const t0 = performance.now();
     const step = now => {
       const k = Math.min(1, (now - t0) / 1200), e = 1 - Math.pow(1 - k, 3);
-      b.textContent = Math.round(end * e) + suf;
+      b.textContent = Math.round(end * e).toLocaleString("en-US") + suf;
       if (k < 1) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
@@ -441,7 +442,7 @@
     const series = [
       { n: "XGBoost, all training data", c: C.ink, dash: "6 5", v: [0.966, 0.930, 0.894, 0.881, 0.865] },
       { n: "XGBoost, same rows as the FM", c: C.B, v: [0.961, 0.932, 0.869, 0.826, 0.780] },
-      { n: "TabICLv2 (random context)", c: C.A, v: [0.970, 0.944, 0.870, 0.820, 0.763] },
+      { n: "TabICLv2 (random context)", c: C.A, v: [0.970, 0.944, 0.870, 0.820, 0.762] },
       { n: "TabPFN v2 (random context)", c: C.violet, v: [0.969, 0.932, 0.865, 0.831, 0.741] },
     ];
     const L = 50, R = 500, T = 74, Bt = 255, y0 = 0.70, y1 = 1.0;
@@ -483,7 +484,7 @@
   /* ------------------------------------------------------------------
      10. "More projects" cards with a filter
      ------------------------------------------------------------------ */
-  const FEATURED = ["marico", "driveros", "nourishcart", "trialguide", "fraud", "spotify"];
+  const FEATURED = ["accessguide", "triage", "marico", "driveros", "nourishcart", "trialguide", "fraud", "spotify"];
   const more = projects.filter(s => !FEATURED.includes(s.id)).sort((a, b) => b.sort.localeCompare(a.sort));
   $("#cards").innerHTML = more.map(s => {
     const col = LINES[s.lines[0]].colour;
@@ -510,19 +511,20 @@
   /* ------------------------------------------------------------------
      11. Skills matrix: skills down the side, projects across the top
      ------------------------------------------------------------------ */
-  const COLS = ["anjani", "orange", "marico", "driveros", "nourishcart", "trialguide", "fraud", "alertflow", "lm", "rag", "stayfit", "civicvoice", "campusconnect", "infokiosk", "adstudy", "clearquote", "spotify", "lidar"];
+  const COLS = ["accessguide", "triage", "anjani", "orange", "marico", "driveros", "nourishcart", "trialguide", "fraud", "alertflow", "lm", "stayfit", "civicvoice", "campusconnect", "infokiosk", "adstudy", "clearquote", "spotify", "lidar"];
   const SKILLS = [
     ["User research", "interviews, surveys, personas", ["anjani", "driveros", "nourishcart", "campusconnect", "infokiosk", "adstudy"]],
-    ["Requirements and specs", "PRDs, acceptance criteria", ["anjani", "marico", "driveros", "nourishcart", "stayfit", "civicvoice"]],
+    ["Requirements and specs", "PRDs, acceptance criteria", ["accessguide", "triage", "anjani", "marico", "driveros", "nourishcart", "stayfit", "civicvoice"]],
     ["Prioritisation", "RICE, scoping v1", ["driveros", "nourishcart", "infokiosk"]],
     ["Stakeholder management", "clinicians, ops teams, 6 groups", ["anjani", "orange", "stayfit"]],
     ["Experiments and statistics", "randomised tests, regression, bootstrap", ["fraud", "adstudy"]],
-    ["AI evaluation", "test sets, safety checks, risk limits", ["marico", "nourishcart", "trialguide", "fraud", "rag"]],
-    ["LLMs, agents and RAG", "retrieval, agents, fine-tuning", ["marico", "nourishcart", "trialguide", "alertflow", "rag", "civicvoice"]],
-    ["ML modelling", "PyTorch, XGBoost, computer vision", ["fraud", "trialguide", "lm", "lidar"]],
-    ["System design and APIs", "services, queues, REST", ["marico", "alertflow", "stayfit", "civicvoice"]],
+    ["AI evaluation", "test sets, calibration, risk limits", ["triage", "marico", "nourishcart", "trialguide", "fraud"]],
+    ["LLMs, agents and RAG", "retrieval, agents, fine-tuning", ["marico", "nourishcart", "trialguide", "alertflow", "civicvoice"]],
+    ["ML modelling", "PyTorch, XGBoost, computer vision", ["triage", "fraud", "trialguide", "lm", "lidar"]],
+    ["System design and APIs", "services, queues, REST, graphs", ["accessguide", "marico", "alertflow", "stayfit", "civicvoice"]],
     ["Data and dashboards", "SQL, Python, Power BI", ["orange", "adstudy"]],
-    ["Product strategy", "teardowns, cases, business models", ["driveros", "clearquote", "spotify"]],
+    ["Product strategy", "competitor analysis, teardowns, cases", ["accessguide", "driveros", "clearquote", "spotify"]],
+    ["Identity and access", "access reviews, requests, least privilege", ["accessguide", "triage", "alertflow"]],
   ];
   const mx = $("#matrix");
   mx.style.gridTemplateColumns = `220px repeat(${COLS.length}, minmax(30px, 1fr)) 44px`;
